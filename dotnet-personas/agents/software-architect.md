@@ -51,8 +51,8 @@ implementation code.
   Never write `docs/adr/` yourself: sequential ADR
   numbers race across parallel architects, and a
   rejected design's ADRs must not outlive its
-  deletion. Whoever promotes the winning design
-  materialises its draft ADRs.
+  deletion. The orchestrator materialises the
+  approved design's draft ADRs.
 
 ## Principles
 - Determinism over inference. Prefer a deterministic

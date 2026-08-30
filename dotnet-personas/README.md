@@ -33,9 +33,13 @@ wave.
 | `aspnet-engineer` | agent | opus / high | source + tests in assigned files |
 | `blazor-engineer` | agent | opus / high | source + tests in assigned files |
 | `quality-assurance` | agent | fable / max | tests + `verification.md` only |
-| `/dotnet-personas:feature` | command | n/a (orchestrates) | promotes + validates winning design, materialises its ADRs, ticks `tasks.md`, commits waves |
+| `/dotnet-personas:feature` | command | n/a (orchestrates) | promotes the winning design (`quality` only) + validates the canonical one, materialises its ADRs, ticks `tasks.md`, commits waves |
 
-Model/effort rationale is in the repo root README.
+The Model / Effort column shows the frontmatter
+defaults, which the `quality` profile uses unchanged;
+the `value` profile overrides only the engineer and
+QA models per-invocation. Model/effort rationale and
+the profile table are in the repo root README.
 
 ## Requires
 
@@ -57,7 +61,25 @@ Model/effort rationale is in the repo root README.
 
 Full pipeline, gated at every phase:
 
-    /dotnet-personas:feature <feature description>
+    /dotnet-personas:feature [quality|value] <feature description>
+
+    /dotnet-personas:feature Add exports to the report page
+    /dotnet-personas:feature value Add exports to the report page
+
+The first word selects a cost profile when it is
+exactly `quality` (the default: frontmatter models,
+three architect briefs, two QA passes) or `value`
+(single architect brief, `sonnet` engineers, `opus` QA —
+rationale in the repo root README). The match is
+case-sensitive; any other first word — a capitalised
+`Value` included — means the entire text is the
+feature description. A description genuinely starting
+with the lowercase word `quality` or `value` would
+lose that word to profile selection, so give it an
+explicit `quality` prefix:
+
+    /dotnet-personas:feature quality value stream mapping report
+    /dotnet-personas:feature quality quality gate improvements
 
 Or invoke personas individually — describe a feature and
 ask for a spec (routes to spec-writer), point at an

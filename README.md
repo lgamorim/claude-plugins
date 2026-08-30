@@ -49,12 +49,17 @@ Three design commitments shape everything in this repo:
    `CLAUDE.md`; if it changes when you switch roles, it
    belongs here.
 
-The configuration is tuned for **quality over cost**:
-frontier models throughout, effort maxed where output is
-open-ended, and quality bought through independent
-parallel samples (three architects with competing
-briefs, two adversarial QA passes) rather than through
-single runs thinking longer.
+The default configuration is tuned for **quality over
+cost**: frontier models throughout, effort maxed where
+output is open-ended, and quality bought through
+independent parallel samples (three architects with
+competing briefs, two adversarial QA passes) rather
+than through single runs thinking longer. A `value`
+profile on the `/feature` command cuts cost two ways:
+it collapses the architect fan-out to a single run
+and drops the engineer and QA model tiers through
+per-invocation overrides; persona files are never
+touched (see Profiles below).
 
 ## Repository structure
 
@@ -102,6 +107,58 @@ inputs**, not how important the phase is.
 | blazor-engineer | opus | high | Closed-ended executor, same rationale as backend-engineer; differs only in domain (Blazor components — render modes are fixed by the design, never chosen here) |
 | quality-assurance | fable | max | Adversarial falsification; run 2× with different briefs. Model deliberately differs from backend-engineer so verifier and implementer do not share blind spots |
 
+### Profiles
+
+`/dotnet-personas:feature` accepts an optional first
+argument selecting a cost profile; the table above is
+the `quality` default. Profiles vary delegation
+models, fan-out, and the Phase 2 mechanics that exist
+only because of fan-out (competing briefs, synthesis,
+promotion); effort never varies — it has no
+per-invocation override, so each persona's
+frontmatter effort applies in every profile.
+
+| Persona | quality (default) | value |
+|---|---|---|
+| spec-writer | frontmatter (opus); 1 run | frontmatter (opus); 1 run |
+| software-architect | frontmatter (opus); 3 competing briefs + optional hybrid run | frontmatter (opus); 1 run, single balanced brief |
+| engineers | frontmatter (opus) | `sonnet` passed per-invocation |
+| quality-assurance | frontmatter (fable); 2 adversarial passes | `opus` passed per-invocation; 2 adversarial passes |
+
+Why `value` cuts where it cuts:
+
+- The spec is the quality ceiling, so spec-writer is
+  untouched.
+- Architecture is the most open-ended output, so it
+  keeps the frontier model; what `value` gives up is
+  breadth of exploration — the three competing
+  designs are mutually exclusive candidates, only one
+  of which survives, so a single balanced brief still
+  yields a complete design, just from a narrower
+  search.
+- Implementation is closed-ended execution of an
+  approved plan, so engineers drop to sonnet.
+- The two QA briefs are additive, not alternatives:
+  both defect lists merge into the deliverable, so
+  cutting a pass would cut coverage outright. Both
+  passes survive and the model drops instead
+  (fable → opus). Verifier and implementer never share
+  a model tier in either profile.
+- The Phase 4 → 3 → 4 re-verification loop is kept in
+  both profiles: it only costs when defects exist.
+
+Profile caveats:
+
+- Effort cannot vary per profile. Frontmatter
+  `high`/`max` carries over to whatever model the
+  profile passes; on a tier that does not support it,
+  the runtime warns or falls back — expected, not a
+  defect.
+- The `CLAUDE_CODE_SUBAGENT_MODEL` env var below
+  trumps per-invocation models too, so exporting it
+  silently flattens the model tiering of both
+  profiles; the fan-out difference survives.
+
 Config caveats (verify once per machine):
 
 - `effort` frontmatter overrides the session level but
@@ -110,9 +167,12 @@ Config caveats (verify once per machine):
   per-agent tiering is silently dead.
 - Model resolution order is env var
   (`CLAUDE_CODE_SUBAGENT_MODEL`) → per-invocation
-  parameter → frontmatter → session model. The
-  `/feature` command instructs the orchestrator never to
-  pass a per-invocation model for this reason.
+  parameter → frontmatter → session model. Under the
+  `quality` profile the `/feature` command instructs
+  the orchestrator never to pass a per-invocation
+  model for this reason; the `value` profile
+  deliberately occupies the per-invocation slot, which
+  the env var still trumps.
 - `xhigh`/`max` effort are not supported on every model
   tier; on unsupported tiers they warn or fall back.
 - Misspelled frontmatter fields fail silently. After
@@ -154,6 +214,10 @@ ones. The repo name and install path are unaffected.
 
     /dotnet-personas:feature Add a validation report to the level pipeline
 
+Or, on the cheaper profile:
+
+    /dotnet-personas:feature value Add a validation report to the level pipeline
+
 The orchestrator stops for approval after every phase:
 
 1. **Spec** — review `proposal.md` and the deltas;
@@ -166,7 +230,10 @@ The orchestrator stops for approval after every phase:
    further architect run. The winner becomes the
    canonical `design.md` / `tasks.md`, re-validated
    before implementation; rejected designs are deleted
-   without residue.
+   without residue. (Under `value`, one architect with
+   a balanced brief writes the canonical files
+   directly; the same validation gate applies before
+   implementation.)
 3. **Implement** — engineers run per wave, parallel
    only across disjoint files; the gate is a clean
    build and green tests re-run by the orchestrator,

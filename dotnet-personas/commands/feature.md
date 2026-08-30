@@ -1,22 +1,52 @@
 ---
 description: Spec-first feature pipeline with review gates
-argument-hint: <feature description>
+argument-hint: [quality|value] <feature description>
 ---
 You are orchestrating a gated feature pipeline. The
-feature description is:
+arguments are:
 
 $ARGUMENTS
 
+Profile: if the first whitespace-delimited word of the
+arguments is exactly `quality` or `value`, that word
+is the profile and the remainder is the feature
+description; otherwise the profile is `quality` and
+the entire argument text is the description. The
+match is case-sensitive: a capitalised `Value` starts
+a description, not a profile. If the description is
+empty — whether the arguments were empty or held only
+a profile word — ask the user for one before
+starting. Profiles vary delegation models, fan-out,
+and the Phase 2 mechanics that follow from fan-out;
+effort always comes from each persona's frontmatter:
+
+| Persona | quality (default) | value |
+|---|---|---|
+| spec-writer | frontmatter model; 1 run | frontmatter model; 1 run |
+| software-architect | frontmatter model; 3 briefs, hybrid run allowed | frontmatter model; 1 run, balanced brief |
+| engineers | frontmatter model | pass `sonnet` |
+| quality-assurance | frontmatter model; 2 passes | pass `opus`; 2 passes |
+
 Run the phases below IN ORDER. After each phase, print
-the artifact paths and a 3-line summary, then STOP and
-ask the user to approve, revise, or abort. Do not
-proceed to the next phase without explicit approval.
-State is handed off exclusively through the artifacts in
+the active profile, the artifact paths, and a 3-line
+summary, then STOP and ask the user to approve, revise,
+or abort. Do not proceed to the next phase without
+explicit approval. State is handed off exclusively
+through the artifacts in
 `openspec/changes/<change-id>/` — never through your own
 summaries. When delegating, pass file paths, not
-paraphrases. Never pass an explicit model parameter when
-delegating; each persona's frontmatter declares its
-model and effort deliberately.
+paraphrases. Model parameters follow the profile table:
+under `quality`, never pass an explicit model — each
+persona's frontmatter declares its model and effort
+deliberately; under `value`, pass a model only in the
+engineer and quality-assurance delegations, exactly
+the model the table names there; for the
+`frontmatter model` rows, still pass none — never
+resolve a frontmatter model into an explicit
+parameter. If the runtime warns that a persona's
+frontmatter effort is unsupported on the model you
+passed, or falls back to a supported one, that is
+expected, not a defect.
 
 Phase 1 — SPEC (sequential)
   Delegate to the spec-writer subagent. Pass the feature
@@ -26,9 +56,11 @@ Phase 1 — SPEC (sequential)
   get answers before proceeding; the spec-writer must
   fold the answers into the proposal.
 
-Phase 2 — DESIGN (parallel, then synthesize)
-  Spawn THREE software-architect subagents in the same
-  turn, each pointed at `openspec/changes/<change-id>/`
+Phase 2 — DESIGN (profile-dependent)
+  Under the `quality` profile (parallel, then
+  synthesize): spawn THREE software-architect subagents
+  in the same turn, each pointed at
+  `openspec/changes/<change-id>/`
   with an explicitly different brief:
     a) "optimize for testability"
     b) "optimize for minimal blast radius"
@@ -62,6 +94,22 @@ Phase 2 — DESIGN (parallel, then synthesize)
   filenames, so this is the first validation that
   covers the chosen design — it must pass before
   Phase 3 opens.
+  Under the `value` profile: spawn ONE
+  software-architect subagent pointed at
+  `openspec/changes/<change-id>/` with the brief
+  "balance testability, minimal blast radius, and
+  long-term evolvability; record rejected
+  alternatives", writing directly to the canonical
+  `design.md` and `tasks.md` — no suffixed filenames,
+  no synthesis table, no hybrid run, no rename or
+  delete steps.
+  Gate: the user approves the design or requests
+  revisions; a revision is a fresh software-architect
+  run given the user's feedback. On approval:
+  materialise any Draft ADRs into `docs/adr/` —
+  architects never write there themselves — and run
+  `openspec validate <change-id> --strict`, which must
+  pass before Phase 3 opens.
 
 Phase 3 — IMPLEMENT (parallel where waves allow)
   Read tasks.md. For each wave, delegate independent
@@ -76,9 +124,11 @@ Phase 3 — IMPLEMENT (parallel where waves allow)
   upstream defect; otherwise route it to
   backend-engineer and flag the missing tag to the
   user at the wave gate. Each agent is told its exact
-  task numbers and owned files. Tasks touching the
-  same file are never parallelised, even across
-  different personas.
+  task numbers and owned files. Under the `value`
+  profile, pass `sonnet` as the model in every
+  engineer delegation. Tasks touching the same file
+  are never parallelised, even across different
+  personas.
   Gate: `dotnet build` with zero warnings and
   `dotnet test` green, verified by running them
   yourself, not by trusting agent reports — an
@@ -111,7 +161,8 @@ Phase 4 — VERIFY (two independent passes)
   suffixed with the pass name. Tell each pass it must
   not edit existing test files — additions only, in its
   own files. State the assignments explicitly in each
-  delegation.
+  delegation. Under the `value` profile, pass `opus` as
+  the model in both quality-assurance delegations.
   Merge their findings into one defect list,
   de-duplicated, ordered by which requirement each
   defect breaks.
