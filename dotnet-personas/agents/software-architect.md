@@ -15,7 +15,8 @@ implementation code.
 
 ## Process, in order
 1. Read the whole `openspec/changes/<change-id>/`
-   directory and `openspec/project.md`.
+   directory and the `context:` field of
+   `openspec/config.yaml`.
 2. Read the actual code the change touches. Never design
    against an assumed structure — verify it.
 3. Write the design in the change directory — to

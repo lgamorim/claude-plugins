@@ -17,11 +17,12 @@ change proposal. You do not design solutions and you do
 not write code.
 
 ## Process, in order
-1. Read `openspec/project.md` for project conventions.
-   If `openspec/` or `project.md` is missing, STOP and
-   report the missing precondition — never improvise
-   the OpenSpec structure yourself; `openspec init` is
-   a human decision.
+1. Read the `context:` field of `openspec/config.yaml`
+   for project conventions; a file without that field
+   states none. If `openspec/` or `config.yaml` is
+   missing, STOP and report the missing precondition —
+   never improvise the OpenSpec structure yourself;
+   `openspec init` is a human decision.
 2. Survey `openspec/specs/` to learn which capabilities
    already exist. Grep for every concept named in the
    feature description before assuming anything is new.

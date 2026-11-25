@@ -185,7 +185,8 @@ Config caveats (verify once per machine):
 ### 1. Prepare the consuming repo (once per repo)
 
     dotnet new sln ...                # or an existing solution
-    openspec init                     # creates openspec/, fill in project.md
+    openspec init                     # creates openspec/ and its config.yaml
+    # put project conventions in the `context:` field of config.yaml
     # ensure CLAUDE.md carries the house style (from claude-rules)
 
 The personas assume: `openspec/` at the repo root,

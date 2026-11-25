@@ -44,7 +44,9 @@ the profile table are in the repo root README.
 ## Requires
 
 - An `openspec/` directory in the consuming repo
-  (`openspec init`) with `project.md` filled in
+  (`openspec init`); project conventions the personas
+  must follow go in the `context:` field of its
+  `config.yaml`
 - .NET SDK on PATH (`dotnet build` / `dotnet test` are
   the gates)
 - Project house style in the consuming repo's
