@@ -1,6 +1,6 @@
 ---
 description: Spec-first feature pipeline with review gates
-argument-hint: [quality|value] <feature description>
+argument-hint: "[quality|value] <feature description>"
 ---
 You are orchestrating a gated feature pipeline. The
 arguments are:
