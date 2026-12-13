@@ -19,9 +19,12 @@ routes to `backend-engineer`, flagged at the wave gate.
 
 Each handoff has a machine-checkable gate:
 `openspec validate --strict` after the spec and again
-at design promotion, then `dotnet build` (zero
-warnings) and `dotnet test` at every implementation
-wave.
+after the design, then `dotnet build` (zero warnings)
+and `dotnet test` at every implementation wave.
+Validate checks the spec deltas and only the
+task-list format of `tasks.md`, never `design.md`: a
+pass after the design shows that no architect run
+broke the deltas, not that the design is sound.
 
 ## Contents
 
@@ -33,7 +36,7 @@ wave.
 | `aspnet-engineer` | agent | opus / high | source + tests in assigned files |
 | `blazor-engineer` | agent | opus / high | source + tests in assigned files |
 | `quality-assurance` | agent | fable / max | tests + `verification.md` only |
-| `/dotnet-personas:feature` | command | n/a (orchestrates) | promotes the winning design (`quality` only) + validates the canonical one, materialises its ADRs, ticks `tasks.md`, commits waves |
+| `/dotnet-personas:feature` | command | n/a (orchestrates) | promotes the winning design (`quality` only), materialises its ADRs, ticks `tasks.md`, commits waves |
 
 The Model / Effort column shows the frontmatter
 defaults, which the `quality` profile uses unchanged;

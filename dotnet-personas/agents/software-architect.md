@@ -26,14 +26,6 @@ implementation code.
    another; write ONLY to your assigned files).
 4. Write the execution plan (below) the same way —
    `tasks.md`, or your assigned filename.
-5. If you wrote the canonical `design.md` and
-   `tasks.md`, run
-   `openspec validate <change-id> --strict`; fix and
-   re-run until it passes — never finish on a failure.
-   If you wrote to assigned filenames, validate cannot
-   see them: skip it, and state in your report that
-   the promoted files must be validated after the
-   rename.
 
 ## design.md structure
 - **Decisions** — each with the alternatives considered
@@ -130,6 +122,3 @@ the pipeline at its gate.
 - the wave structure with task counts
 - any spec defects found
 - draft ADRs included, if any
-- validation result — or, if you wrote to assigned
-  filenames, the explicit note that the promoted files
-  still need `openspec validate --strict`

@@ -33,10 +33,14 @@ Three design commitments shape everything in this repo:
    disk, and any phase can be re-run in isolation.
 2. **Machine-checkable gates between phases.**
    `openspec validate --strict` after spec and again
-   when a design is promoted, `dotnet build` with zero
-   warnings and `dotnet test` after implementation.
-   Structure is enforced by tools; judgment is reserved
-   for human review at each gate.
+   after design, `dotnet build` with zero warnings and
+   `dotnet test` after implementation. Validate checks
+   the spec deltas and only the task-list format of
+   `tasks.md`, never `design.md`: a pass after design
+   shows that no architect run broke the deltas, not
+   that the design is sound. Structure is enforced by
+   tools; judgment is reserved for human review at
+   each gate.
 3. **Roles here, house style in the consuming repo.**
    Plugins are copied to a cache at install time and
    cannot read files outside themselves. Personas
@@ -229,12 +233,14 @@ The orchestrator stops for approval after every phase:
    / `tasks.<brief>.md`; you pick from a decision
    table — one design wholesale, or a hybrid via one
    further architect run. The winner becomes the
-   canonical `design.md` / `tasks.md`, re-validated
-   before implementation; rejected designs are deleted
-   without residue. (Under `value`, one architect with
-   a balanced brief writes the canonical files
-   directly; the same validation gate applies before
-   implementation.)
+   canonical `design.md` / `tasks.md`; rejected designs
+   are deleted without residue. Before implementation,
+   `openspec validate --strict` runs again — on the
+   spec deltas and the task-list format of `tasks.md`
+   only, so it does not check the design itself.
+   (Under `value`, one architect with a balanced brief
+   writes the canonical files directly; the same
+   validation gate applies before implementation.)
 3. **Implement** — engineers run per wave, parallel
    only across disjoint files; the gate is a clean
    build and green tests re-run by the orchestrator,

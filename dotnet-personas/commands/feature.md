@@ -89,11 +89,22 @@ Phase 2 — DESIGN (profile-dependent)
   winning design carries a Draft ADRs section,
   materialise it into `docs/adr/` — architects never
   write there themselves; (4) run
-  `openspec validate <change-id> --strict`. The
-  architects' own validate runs cannot see suffixed
-  filenames, so this is the first validation that
-  covers the chosen design — it must pass before
-  Phase 3 opens.
+  `openspec validate <change-id> --strict`; it must
+  pass before Phase 3 opens. It checks the spec
+  deltas and only the task-list format of
+  `tasks.md`, never `design.md`: a pass shows that no
+  architect run broke the deltas, not that the design
+  is sound. If it fails, never repair the change's
+  files yourself. Show the user the output and name
+  the one run that repairs it: one further
+  software-architect run to repair `tasks.md` when
+  the output reports an issue in `tasks.md`,
+  otherwise a spec-writer run to repair the spec
+  deltas. Then STOP: delegate that run only on the
+  user's word, passing it the output and telling it
+  to change nothing else. When it finishes, run
+  validate again; another failure takes this same
+  route.
   Under the `value` profile: spawn ONE
   software-architect subagent pointed at
   `openspec/changes/<change-id>/` with the brief
@@ -109,7 +120,10 @@ Phase 2 — DESIGN (profile-dependent)
   materialise any Draft ADRs into `docs/adr/` —
   architects never write there themselves — and run
   `openspec validate <change-id> --strict`, which must
-  pass before Phase 3 opens.
+  pass before Phase 3 opens; as in (4) above, a pass
+  shows that no architect run broke the spec deltas,
+  not that the design is sound, and a failure takes
+  the route (4) states.
 
 Phase 3 — IMPLEMENT (parallel where waves allow)
   Read tasks.md. For each wave, delegate independent
