@@ -21,10 +21,12 @@ Each handoff has a machine-checkable gate:
 `openspec validate --strict` after the spec and again
 after the design, then `dotnet build` (zero warnings)
 and `dotnet test` at every implementation wave.
-Validate checks the spec deltas and only the
-task-list format of `tasks.md`, never `design.md`: a
-pass after the design shows that no architect run
-broke the deltas, not that the design is sound.
+For a change that resolves to OpenSpec's built-in
+`spec-driven` schema, validate checks the spec
+deltas and only the task-list format of `tasks.md`,
+never `design.md`: a pass after the design shows
+that no architect run broke the deltas, not that
+the design is sound.
 
 ## Contents
 

@@ -34,7 +34,9 @@ Three design commitments shape everything in this repo:
 2. **Machine-checkable gates between phases.**
    `openspec validate --strict` after spec and again
    after design, `dotnet build` with zero warnings and
-   `dotnet test` after implementation. Validate checks
+   `dotnet test` after implementation. For a
+   change that resolves to OpenSpec's built-in
+   `spec-driven` schema, validate checks
    the spec deltas and only the task-list format of
    `tasks.md`, never `design.md`: a pass after design
    shows that no architect run broke the deltas, not
@@ -235,9 +237,12 @@ The orchestrator stops for approval after every phase:
    further architect run. The winner becomes the
    canonical `design.md` / `tasks.md`; rejected designs
    are deleted without residue. Before implementation,
-   `openspec validate --strict` runs again — on the
-   spec deltas and the task-list format of `tasks.md`
-   only, so it does not check the design itself.
+   `openspec validate --strict` runs again. For a
+   change that resolves to OpenSpec's built-in
+   `spec-driven` schema, its checks include the spec
+   deltas and the task-list format of `tasks.md`, and
+   it never reads `design.md`, so a pass says nothing
+   about the design itself.
    (Under `value`, one architect with a balanced brief
    writes the canonical files directly; the same
    validation gate applies before implementation.)

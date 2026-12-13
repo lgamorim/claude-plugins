@@ -90,7 +90,9 @@ Phase 2 — DESIGN (profile-dependent)
   materialise it into `docs/adr/` — architects never
   write there themselves; (4) run
   `openspec validate <change-id> --strict`; it must
-  pass before Phase 3 opens. It checks the spec
+  pass before Phase 3 opens. For a change
+  that resolves to OpenSpec's built-in
+  `spec-driven` schema, it checks the spec
   deltas and only the task-list format of
   `tasks.md`, never `design.md`: a pass shows that no
   architect run broke the deltas, not that the design
