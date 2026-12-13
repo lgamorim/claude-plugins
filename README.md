@@ -120,9 +120,10 @@ argument selecting a cost profile; the table above is
 the `quality` default. Profiles vary delegation
 models, fan-out, and the Phase 2 mechanics that exist
 only because of fan-out (competing briefs, synthesis,
-promotion); effort never varies — it has no
-per-invocation override, so each persona's
-frontmatter effort applies in every profile.
+promotion); effort never varies — it tracks how
+underdetermined a persona's output is, which no
+profile changes, so each persona's frontmatter
+effort applies in every profile.
 
 | Persona | quality (default) | value |
 |---|---|---|
@@ -155,7 +156,7 @@ Why `value` cuts where it cuts:
 
 Profile caveats:
 
-- Effort cannot vary per profile. Frontmatter
+- Effort does not vary per profile. Frontmatter
   `high`/`max` carries over to whatever model the
   profile passes; on a tier that does not support it,
   the runtime warns or falls back — expected, not a
