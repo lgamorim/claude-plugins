@@ -94,6 +94,11 @@ touched (see Profiles below).
     claude-plugins/
     ├── .claude-plugin/
     │   └── marketplace.json          # the catalog
+    ├── .claude/
+    │   └── rules/                    # rules for work on this repo
+    │       ├── core/                 # workflow, copied from claude-rules
+    │       ├── overlays/             # solo + agent review, same source
+    │       └── project/              # this repo's own rules
     ├── .github/
     │   └── workflows/
     │       └── checks.yml            # persona drift check on push/PR
@@ -247,6 +252,12 @@ Config caveats (verify once per machine):
 
 ## Bootstrap
 
+A consuming repo enables one of the two plugins:
+`library-author` when its product is a reusable
+library, `dotnet-personas` for any other .NET repo.
+The steps below are written for `dotnet-personas`
+and say where `library-author` differs.
+
 ### 1. Prepare the consuming repo (once per repo)
 
     dotnet new sln ...                # or an existing solution
@@ -258,12 +269,21 @@ The personas assume: `openspec/` at the repo root,
 `dotnet build` and `dotnet test` runnable from the root,
 and warnings treated as errors in the build.
 
+`library-author` assumes more than this; the Requires
+section of its README lists all of it.
+
 ### 2. Install the plugin (once per repo)
 
 In a Claude Code session inside the consuming repo:
 
     /plugin marketplace add lgamorim/claude-plugins
     /plugin install dotnet-personas
+
+For a library repo, the second command is instead the
+one below, and the plugin holds five personas, not
+six:
+
+    /plugin install library-author
 
 Confirm with `/agents` — the six personas should list
 with their models. Later, to pull persona improvements:
@@ -284,7 +304,14 @@ Or, on the cheaper profile:
 
     /dotnet-personas:feature value Add a validation report to the level pipeline
 
-The orchestrator stops for approval after every phase:
+For a library repo the command is
+`/library-author:feature`, which takes the same
+optional profile word:
+
+    /library-author:feature Add single-source shortest distances for non-negative weights
+
+Either orchestrator stops for approval after every
+phase. The phases of `dotnet-personas` are:
 
 1. **Spec** — review `proposal.md` and the deltas;
    answer Open Questions. Nothing proceeds until
@@ -322,18 +349,20 @@ Personas can equally be used à la carte — ask for a spec
 without the pipeline and the spec-writer routes in on
 its own description.
 
-The steps above are those of `dotnet-personas`. For a
-library repo, install `library-author` instead and run
-`/library-author:feature`; its README lists what the
-consuming repo must provide and what each of its five
-phases gates on.
+The phases of `library-author` are contract, design,
+implement, verify and, for a change that adds or
+modifies a complexity bound, performance. The Gates
+section of its README gives what each one gates on.
 
 ### Local development of the plugin itself
 
     claude --plugin-dir ./dotnet-personas   # try without installing
     claude --plugin-dir ./library-author
     claude plugin validate .                # validate marketplace + plugin
+    claude plugin validate ./dotnet-personas  # then each plugin alone
+    claude plugin validate ./library-author
     sh scripts/check-persona-drift.sh       # persona consistency gate
+    dash scripts/check-persona-drift.sh     # the same gate under dash
 
 Agent files cannot include shared content, so the
 engineer personas carry verbatim copies of their
@@ -367,16 +396,53 @@ group tests presence only, not what the sentence
 around the name says. CI runs it on every push and
 pull request.
 
+### Contributing to this repo
+
+Work on this repo follows the rules in
+`.claude/rules/`. The modules in `core/` and
+`overlays/` are verbatim copies from `claude-rules` and
+are never edited here; `project/` holds this repo's
+own rules.
+
+- Every change is made on a `feature/` branch and
+  reaches `master` as one squash commit, with no pull
+  request.
+- One agent implements the change and ends with a
+  handoff summary. A separate agent, which has that
+  summary and none of the implementer's context,
+  reviews the branch's diff against `master`. The
+  maintainer adjudicates the findings and alone
+  approves the squash-merge.
+- Before the handoff, the implementer runs the
+  `claude plugin validate` and drift-check commands
+  above on the committed branch tip; each must exit
+  0. It also checks that every line in a plugin's
+  `agents/` and `commands/` files is at most 60
+  characters, line ending excluded, outside YAML
+  frontmatter and table rows.
+
+`.claude/rules/project/review.md` states these checks,
+what a review judges, and which findings call for a
+fix before the squash-merge.
+
 ## Known limitations, by design
 
 - **Write boundaries are prose.** "QA never edits
   production code" is instruction, not enforcement.
-  Harden with a `PreToolUse` hook once real drift is
-  observed.
+  In `library-author` the orchestrator compares
+  `git status` with the paths each phase allows, at
+  every gate: that detects a write outside them after
+  the fact and prevents none. `dotnet-personas` has no
+  such check and relies on what each agent reports.
+  Neither plugin can detect a read. Harden with a
+  `PreToolUse` hook once real drift is observed.
 - **Subagents cannot ask questions mid-task.** The
-  spec-writer's Open Questions section is the only
-  escalation channel; every other persona is instructed
-  to STOP and report rather than guess.
+  Open Questions section that the spec-writer and the
+  contract-writer write is the only escalation
+  channel. Every other persona reports what it cannot
+  settle instead of guessing: architects, engineers
+  and the performance-analyst STOP, while QA and the
+  verifier name the gap in their report.
 - **Engineers share one working tree.** Parallel
   build/test runs can see a sibling's half-finished
   work or contend on `obj/`/`bin/`; personas report
