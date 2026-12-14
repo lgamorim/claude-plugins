@@ -22,6 +22,28 @@ The first plugin, `dotnet-personas`, encodes a
                              per task tag: backend / aspnet / blazor)
       → quality-assurance   (adversarial verification)
 
+The second plugin, `library-author`, is an independent
+chain for **reusable .NET libraries**, where the
+public surface is the product and behaviour is a
+promise to every consumer:
+
+    feature description
+      → contract-writer      (behavioural contract: inputs, failures,
+                              guarantees — as an OpenSpec change)
+      → library-architect    (public surface, algorithm with reference,
+                              waved execution plan)
+      → library-engineer     (test-first implementation, XML docs)
+      → verifier             (brute-force oracle, differential and
+                              property tests; never reads the design)
+      → performance-analyst  (benchmarks; measured growth against the
+                              contract's complexity bound)
+
+It shares the three commitments below with
+`dotnet-personas` and depends on nothing in it: where
+its personas reuse that plugin's wording, the copy is
+maintained separately. Its own README covers its
+artifacts, gates and reading boundaries.
+
 Three design commitments shape everything in this repo:
 
 1. **Artifacts are the message bus.** Subagents start
@@ -88,6 +110,18 @@ touched (see Profiles below).
     │   ├── commands/
     │   │   └── feature.md            # /dotnet-personas:feature
     │   └── README.md
+    ├── library-author/
+    │   ├── .claude-plugin/
+    │   │   └── plugin.json
+    │   ├── agents/
+    │   │   ├── contract-writer.md
+    │   │   ├── library-architect.md
+    │   │   ├── library-engineer.md
+    │   │   ├── verifier.md
+    │   │   └── performance-analyst.md
+    │   ├── commands/
+    │   │   └── feature.md            # /library-author:feature
+    │   └── README.md
     ├── scripts/
     │   └── check-persona-drift.sh    # persona consistency gate
     ├── LICENSE                       # Apache-2.0
@@ -98,11 +132,14 @@ touched (see Profiles below).
 | Plugin | Contents |
 |---|---|
 | `dotnet-personas` | spec-writer, software-architect, backend-engineer, aspnet-engineer, blazor-engineer, quality-assurance, `/feature` orchestrator |
+| `library-author` | contract-writer, library-architect, library-engineer, verifier, performance-analyst, `/feature` orchestrator |
 
 ## Model and effort strategy
 
 Effort tracks how **underdetermined the output is by the
 inputs**, not how important the phase is.
+
+### dotnet-personas
 
 | Persona | Model | Effort | Rationale |
 |---|---|---|---|
@@ -113,11 +150,32 @@ inputs**, not how important the phase is.
 | blazor-engineer | opus | high | Closed-ended executor, same rationale as backend-engineer; differs only in domain (Blazor components — render modes are fixed by the design, never chosen here) |
 | quality-assurance | fable | max | Adversarial falsification; run 2× with different briefs. Model deliberately differs from backend-engineer so verifier and implementer do not share blind spots |
 
+### library-author
+
+| Persona | Model | Effort | Rationale |
+|---|---|---|---|
+| contract-writer | opus | max | Open-ended: turns a description into the contract everything downstream is measured against. It defines the problem and does not solve it, and the user reviews it line by line at the first gate |
+| library-architect | fable | max | The hardest reasoning in the chain: algorithm choice, invariants and a complexity argument, where an error cannot be recovered downstream; and a public surface that cannot be withdrawn once shipped. Run 3× in parallel with competing briefs |
+| library-engineer | opus | high | Closed-ended: executes an approved surface and design test-first. Deliberately NOT max, for the reason given for backend-engineer above |
+| verifier | fable | max | Adversarial falsification with an oracle written from the contract alone; run 2× as the `contract` and `implementation` passes. Model deliberately differs from library-engineer. It shares a model with library-architect, which is accepted because the verifier never reads the design and its oracle is brute force, not the chosen algorithm |
+| performance-analyst | opus | high | Bounded: the benchmarks follow from the complexity bound and the public surface, and the verdict is a ratio comparison |
+
+Under `/library-author:feature value`, the architect
+fan-out collapses to one balanced run, library-engineer
+runs on `sonnet` and verifier on `opus`, both passed
+per invocation; contract-writer and
+performance-analyst are unchanged. Both verifier
+passes survive, for the reason given for the QA passes
+below, and verifier and implementer never share a
+model tier in either profile. The profile and config
+caveats below apply to both plugins.
+
 ### Profiles
 
 `/dotnet-personas:feature` accepts an optional first
-argument selecting a cost profile; the table above is
-the `quality` default. Profiles vary delegation
+argument selecting a cost profile; the
+`dotnet-personas` table above is its `quality`
+default. Profiles vary delegation
 models, fan-out, and the Phase 2 mechanics that exist
 only because of fan-out (competing briefs, synthesis,
 promotion); effort never varies — it tracks how
@@ -264,9 +322,16 @@ Personas can equally be used à la carte — ask for a spec
 without the pipeline and the spec-writer routes in on
 its own description.
 
+The steps above are those of `dotnet-personas`. For a
+library repo, install `library-author` instead and run
+`/library-author:feature`; its README lists what the
+consuming repo must provide and what each of its five
+phases gates on.
+
 ### Local development of the plugin itself
 
     claude --plugin-dir ./dotnet-personas   # try without installing
+    claude --plugin-dir ./library-author
     claude plugin validate .                # validate marketplace + plugin
     sh scripts/check-persona-drift.sh       # persona consistency gate
 
@@ -278,8 +343,29 @@ word for word. The drift check fails when any copy
 diverges, or when an engineer's task tag is not wired
 into the architect, the orchestrator and the plugin
 README — adding an engineer persona means satisfying
-it for the new tag. CI runs it on every push and pull
-request.
+it for the new tag. In `library-author` the three
+personas that write into the shared working tree carry
+a verbatim Shared working tree section; the check
+fails when a copy diverges; when a persona's
+frontmatter lacks a key, names the persona differently
+from its file, or gives a model or effort that
+disagrees with the tables in the plugin README or
+this one; when a cell of the orchestrator's profile
+table passes a model under `quality`, passes none to
+the engineer or the verifier under `value`, or passes
+one that differs from either README; when the word
+`sonnet`, `opus`, `haiku` or
+`fable` stands in the orchestrator outside a row of
+that table; when the phrases by which a phase points
+at the engineer's or the verifier's row are not in
+the sections they belong to, once each; or when a
+name that one file writes and another reads — a
+scenario kind, a requirement prefix, a task field, a
+brief, a report file or section, a marker line — is
+missing from a file that depends on it. That last
+group tests presence only, not what the sentence
+around the name says. CI runs it on every push and
+pull request.
 
 ## Known limitations, by design
 
@@ -312,8 +398,7 @@ request.
 - `PreToolUse` hooks hard-enforcing per-persona write
   boundaries
 - `unity-personas` plugin (unity-engineer,
-  level-designer) and `library-author` for reusable
-  .NET libraries
+  level-designer)
 - Dynamic-workflow variant of Phase 3 — each task's
   engineer in an isolated worktree, removing the
   sibling-interference caveat — once wave sizes

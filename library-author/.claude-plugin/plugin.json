@@ -1,0 +1,9 @@
+{
+  "name": "library-author",
+  "description": "Contract-first personas for reusable .NET libraries: a behavioural contract, a reviewed public surface, test-first implementation, oracle-based verification and measured complexity bounds, handed off through OpenSpec artifacts.",
+  "author": {
+    "name": "Luís Amorim",
+    "url": "https://github.com/lgamorim"
+  },
+  "keywords": ["dotnet", "csharp", "library", "nuget", "openspec", "contract-first", "property-based-testing", "benchmarks", "personas"]
+}

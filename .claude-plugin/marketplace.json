@@ -12,6 +12,11 @@
       "name": "dotnet-personas",
       "source": "./dotnet-personas",
       "description": "Spec-first .NET/C# development chain: spec-writer, software-architect, backend/aspnet/blazor engineers, quality-assurance, plus the /feature orchestrator."
+    },
+    {
+      "name": "library-author",
+      "source": "./library-author",
+      "description": "Contract-first chain for reusable .NET libraries: contract-writer, library-architect, library-engineer, verifier, performance-analyst, plus the /feature orchestrator."
     }
   ]
 }
